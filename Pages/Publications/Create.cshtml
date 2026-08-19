@@ -1,0 +1,73 @@
+@page
+@model BAPublications.Pages.Publications.CreateModel
+@{
+    ViewData["Title"] = "Add Publication";
+}
+
+<h1>Add Publication</h1>
+
+<form method="post" enctype="multipart/form-data" class="row g-3">
+    <div asp-validation-summary="All" class="text-danger"></div>
+
+    <div class="col-md-6">
+        <label asp-for="Publication.Title" class="form-label"></label>
+        <input asp-for="Publication.Title" class="form-control" />
+        <span asp-validation-for="Publication.Title" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="Publication.Author" class="form-label"></label>
+        <input asp-for="Publication.Author" class="form-control" />
+        <span asp-validation-for="Publication.Author" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="Publication.CategoryId" class="form-label">Category</label>
+        <select asp-for="Publication.CategoryId" asp-items="Model.CategoryOptions" class="form-select">
+            <option value="">-- Select Category --</option>
+        </select>
+        <span asp-validation-for="Publication.CategoryId" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="Publication.PublicationDate" class="form-label"></label>
+        <input asp-for="Publication.PublicationDate" class="form-control" type="date" />
+        <span asp-validation-for="Publication.PublicationDate" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="Publication.ISBN" class="form-label"></label>
+        <input asp-for="Publication.ISBN" class="form-control" />
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="Publication.Publisher" class="form-label"></label>
+        <input asp-for="Publication.Publisher" class="form-control" />
+    </div>
+
+    <div class="col-12">
+        <label asp-for="Publication.Description" class="form-label"></label>
+        <textarea asp-for="Publication.Description" class="form-control" rows="4"></textarea>
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="CoverImage" class="form-label">Cover Image</label>
+        <input asp-for="CoverImage" class="form-control" type="file" accept=".jpg,.jpeg,.png,.gif,.webp" />
+        <div class="form-text">Optional. JPG, PNG, GIF or WEBP, max 10 MB.</div>
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="Attachment" class="form-label">Publication File</label>
+        <input asp-for="Attachment" class="form-control" type="file" accept=".pdf,.doc,.docx,.txt" />
+        <div class="form-text">Optional. PDF, DOC, DOCX or TXT, max 10 MB.</div>
+    </div>
+
+    <div class="col-12">
+        <button type="submit" class="btn btn-primary">Save</button>
+        <a asp-page="Index" class="btn btn-outline-secondary">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

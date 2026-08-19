@@ -1,0 +1,10 @@
+bin/
+obj/
+*.db
+*.db-shm
+*.db-wal
+wwwroot/uploads/covers/*
+wwwroot/uploads/files/*
+!wwwroot/uploads/covers/.gitkeep
+!wwwroot/uploads/files/.gitkeep
+.vs/

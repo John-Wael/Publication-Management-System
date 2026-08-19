@@ -1,0 +1,99 @@
+@page "{id:int}"
+@model BAPublications.Pages.Publications.EditModel
+@{
+    ViewData["Title"] = "Edit Publication";
+}
+
+<h1>Edit Publication</h1>
+
+<form method="post" enctype="multipart/form-data" class="row g-3">
+    <input type="hidden" asp-for="Publication.Id" />
+    <input type="hidden" asp-for="Publication.CoverImagePath" />
+    <input type="hidden" asp-for="Publication.FilePath" />
+    <input type="hidden" asp-for="Publication.FileName" />
+    <input type="hidden" asp-for="Publication.CreatedAt" />
+
+    <div asp-validation-summary="All" class="text-danger"></div>
+
+    <div class="col-md-6">
+        <label asp-for="Publication.Title" class="form-label"></label>
+        <input asp-for="Publication.Title" class="form-control" />
+        <span asp-validation-for="Publication.Title" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="Publication.Author" class="form-label"></label>
+        <input asp-for="Publication.Author" class="form-control" />
+        <span asp-validation-for="Publication.Author" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="Publication.CategoryId" class="form-label">Category</label>
+        <select asp-for="Publication.CategoryId" asp-items="Model.CategoryOptions" class="form-select">
+            <option value="">-- Select Category --</option>
+        </select>
+        <span asp-validation-for="Publication.CategoryId" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="Publication.PublicationDate" class="form-label"></label>
+        <input asp-for="Publication.PublicationDate" class="form-control" type="date" />
+        <span asp-validation-for="Publication.PublicationDate" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="Publication.ISBN" class="form-label"></label>
+        <input asp-for="Publication.ISBN" class="form-control" />
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="Publication.Publisher" class="form-label"></label>
+        <input asp-for="Publication.Publisher" class="form-control" />
+    </div>
+
+    <div class="col-12">
+        <label asp-for="Publication.Description" class="form-label"></label>
+        <textarea asp-for="Publication.Description" class="form-control" rows="4"></textarea>
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="CoverImage" class="form-label">Cover Image</label>
+        @if (!string.IsNullOrEmpty(Model.Publication.CoverImagePath))
+        {
+            <div class="mb-2">
+                <img src="@Model.Publication.CoverImagePath" style="height:100px;" class="rounded d-block mb-1" />
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" asp-for="RemoveExistingCover" />
+                    <label class="form-check-label" asp-for="RemoveExistingCover">Remove current cover</label>
+                </div>
+            </div>
+        }
+        <input asp-for="CoverImage" class="form-control" type="file" accept=".jpg,.jpeg,.png,.gif,.webp" />
+        <div class="form-text">Upload to replace. JPG, PNG, GIF or WEBP, max 10 MB.</div>
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="Attachment" class="form-label">Publication File</label>
+        @if (!string.IsNullOrEmpty(Model.Publication.FilePath))
+        {
+            <div class="mb-2">
+                <a href="@Model.Publication.FilePath" target="_blank">@Model.Publication.FileName</a>
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" asp-for="RemoveExistingFile" />
+                    <label class="form-check-label" asp-for="RemoveExistingFile">Remove current file</label>
+                </div>
+            </div>
+        }
+        <input asp-for="Attachment" class="form-control" type="file" accept=".pdf,.doc,.docx,.txt" />
+        <div class="form-text">Upload to replace. PDF, DOC, DOCX or TXT, max 10 MB.</div>
+    </div>
+
+    <div class="col-12">
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+        <a asp-page="Details" asp-route-id="@Model.Publication.Id" class="btn btn-outline-secondary">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

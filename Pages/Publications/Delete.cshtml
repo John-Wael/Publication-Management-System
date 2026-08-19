@@ -1,0 +1,39 @@
+@page "{id:int}"
+@model BAPublications.Pages.Publications.DeleteModel
+@{
+    ViewData["Title"] = "Delete Publication";
+}
+
+<h1>Delete Publication</h1>
+
+<div class="alert alert-warning">Are you sure you want to delete this publication? This action cannot be undone.</div>
+
+<div class="row">
+    <div class="col-md-4">
+        @if (!string.IsNullOrEmpty(Model.Publication.CoverImagePath))
+        {
+            <img src="@Model.Publication.CoverImagePath" class="img-fluid rounded" alt="@Model.Publication.Title cover" />
+        }
+    </div>
+    <div class="col-md-8">
+        <dl class="row">
+            <dt class="col-sm-3">Title</dt>
+            <dd class="col-sm-9">@Model.Publication.Title</dd>
+
+            <dt class="col-sm-3">Author</dt>
+            <dd class="col-sm-9">@Model.Publication.Author</dd>
+
+            <dt class="col-sm-3">Category</dt>
+            <dd class="col-sm-9">@Model.Publication.Category?.Name</dd>
+
+            <dt class="col-sm-3">Publication Date</dt>
+            <dd class="col-sm-9">@Model.Publication.PublicationDate.ToString("MMMM dd, yyyy")</dd>
+        </dl>
+
+        <form method="post">
+            <input type="hidden" asp-for="Publication.Id" />
+            <button type="submit" class="btn btn-danger">Delete</button>
+            <a asp-page="Details" asp-route-id="@Model.Publication.Id" class="btn btn-outline-secondary">Cancel</a>
+        </form>
+    </div>
+</div>
