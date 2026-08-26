@@ -3,7 +3,7 @@ using BAPublications.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
-namespace BAPublications.Pages.Publications
+namespace BAPublications.Pages.Admin.Publications
 {
     public class DetailsModel : PageModel
     {

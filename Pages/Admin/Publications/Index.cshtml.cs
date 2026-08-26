@@ -2,7 +2,7 @@ using BAPublications.Models;
 using BAPublications.Services;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
-namespace BAPublications.Pages.Publications
+namespace BAPublications.Pages.Admin.Publications
 {
     public class IndexModel : PageModel
     {

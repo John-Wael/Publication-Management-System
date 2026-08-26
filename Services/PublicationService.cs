@@ -1,25 +1,24 @@
 using BAPublications.Models;
 using BAPublications.Repositories;
-using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 
 namespace BAPublications.Services
 {
-    
+   
     public class PublicationService : IPublicationService
     {
         private readonly IRepository<Publication> _publicationRepository;
-        private readonly IWebHostEnvironment _environment;
+        private readonly IFileStorageService _fileStorageService;
 
         private static readonly string[] AllowedImageExtensions = { ".jpg", ".jpeg", ".png", ".gif", ".webp" };
         private static readonly string[] AllowedDocumentExtensions = { ".pdf", ".doc", ".docx", ".txt" };
-        private const long MaxFileSizeBytes = 10 * 1024 * 1024; // 10 MB
+        private const long MaxFileSizeBytes = 10 * 1024 * 1024; 
 
-        public PublicationService(IRepository<Publication> publicationRepository, IWebHostEnvironment environment)
+        public PublicationService(IRepository<Publication> publicationRepository, IFileStorageService fileStorageService)
         {
             _publicationRepository = publicationRepository;
-            _environment = environment;
+            _fileStorageService = fileStorageService;
         }
 
         public async Task<IEnumerable<Publication>> SearchAsync(string? searchTerm, int? categoryId)
@@ -60,12 +59,14 @@ namespace BAPublications.Services
 
             if (coverImage != null && coverImage.Length > 0)
             {
-                publication.CoverImagePath = await SaveFileAsync(coverImage, "covers", AllowedImageExtensions);
+                publication.CoverImagePath = await _fileStorageService.SaveFileAsync(
+                    coverImage, "covers", AllowedImageExtensions, MaxFileSizeBytes);
             }
 
             if (attachment != null && attachment.Length > 0)
             {
-                publication.FilePath = await SaveFileAsync(attachment, "files", AllowedDocumentExtensions);
+                publication.FilePath = await _fileStorageService.SaveFileAsync(
+                    attachment, "files", AllowedDocumentExtensions, MaxFileSizeBytes);
                 publication.FileName = Path.GetFileName(attachment.FileName);
             }
 
@@ -99,29 +100,33 @@ namespace BAPublications.Services
             existing.CategoryId = publication.CategoryId;
             existing.UpdatedAt = DateTime.UtcNow;
 
+            // Cover image: explicit removal, or replacement via new upload
             if (removeExistingCover && !string.IsNullOrEmpty(existing.CoverImagePath))
             {
-                DeletePhysicalFile(existing.CoverImagePath);
+                _fileStorageService.DeleteFile(existing.CoverImagePath);
                 existing.CoverImagePath = null;
             }
 
             if (coverImage != null && coverImage.Length > 0)
             {
-                DeletePhysicalFile(existing.CoverImagePath);
-                existing.CoverImagePath = await SaveFileAsync(coverImage, "covers", AllowedImageExtensions);
+                _fileStorageService.DeleteFile(existing.CoverImagePath);
+                existing.CoverImagePath = await _fileStorageService.SaveFileAsync(
+                    coverImage, "covers", AllowedImageExtensions, MaxFileSizeBytes);
             }
 
+            // Attachment: explicit removal, or replacement via new upload
             if (removeExistingFile && !string.IsNullOrEmpty(existing.FilePath))
             {
-                DeletePhysicalFile(existing.FilePath);
+                _fileStorageService.DeleteFile(existing.FilePath);
                 existing.FilePath = null;
                 existing.FileName = null;
             }
 
             if (attachment != null && attachment.Length > 0)
             {
-                DeletePhysicalFile(existing.FilePath);
-                existing.FilePath = await SaveFileAsync(attachment, "files", AllowedDocumentExtensions);
+                _fileStorageService.DeleteFile(existing.FilePath);
+                existing.FilePath = await _fileStorageService.SaveFileAsync(
+                    attachment, "files", AllowedDocumentExtensions, MaxFileSizeBytes);
                 existing.FileName = Path.GetFileName(attachment.FileName);
             }
 
@@ -135,14 +140,13 @@ namespace BAPublications.Services
             var existing = await _publicationRepository.GetByIdAsync(id);
             if (existing == null) return false;
 
-            DeletePhysicalFile(existing.CoverImagePath);
-            DeletePhysicalFile(existing.FilePath);
+            _fileStorageService.DeleteFile(existing.CoverImagePath);
+            _fileStorageService.DeleteFile(existing.FilePath);
 
             _publicationRepository.Remove(existing);
             await _publicationRepository.SaveChangesAsync();
             return true;
         }
-
 
         private static void ValidatePublication(Publication publication)
         {
@@ -157,49 +161,6 @@ namespace BAPublications.Services
 
             if (publication.PublicationDate > DateTime.Today.AddDays(1))
                 throw new InvalidOperationException("Publication date cannot be in the future.");
-        }
-
-        private async Task<string> SaveFileAsync(IFormFile file, string subFolder, string[] allowedExtensions)
-        {
-            var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
-
-            if (!allowedExtensions.Contains(extension))
-            {
-                throw new InvalidOperationException(
-                    $"File type '{extension}' is not allowed. Allowed types: {string.Join(", ", allowedExtensions)}");
-            }
-
-            if (file.Length > MaxFileSizeBytes)
-            {
-                throw new InvalidOperationException("File exceeds the maximum allowed size of 10 MB.");
-            }
-
-            var uploadsRoot = Path.Combine(_environment.WebRootPath, "uploads", subFolder);
-            Directory.CreateDirectory(uploadsRoot);
-
-            var uniqueFileName = $"{Guid.NewGuid()}{extension}";
-            var fullPath = Path.Combine(uploadsRoot, uniqueFileName);
-
-            using (var stream = new FileStream(fullPath, FileMode.Create))
-            {
-                await file.CopyToAsync(stream);
-            }
-
-            return $"/uploads/{subFolder}/{uniqueFileName}";
-        }
-
-        private void DeletePhysicalFile(string? relativePath)
-        {
-            if (string.IsNullOrEmpty(relativePath)) return;
-
-            var fullPath = Path.Combine(
-                _environment.WebRootPath,
-                relativePath.TrimStart('/').Replace('/', Path.DirectorySeparatorChar));
-
-            if (File.Exists(fullPath))
-            {
-                try { File.Delete(fullPath); } catch { /* best effort cleanup, ignore IO errors */ }
-            }
         }
     }
 }
