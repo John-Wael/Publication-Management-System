@@ -8,3 +8,4 @@ wwwroot/uploads/files/*
 !wwwroot/uploads/covers/.gitkeep
 !wwwroot/uploads/files/.gitkeep
 .vs/
+Logs/

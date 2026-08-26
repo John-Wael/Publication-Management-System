@@ -23,4 +23,3 @@ Razor Pages -> Services -> Generic Repository -> DbContext (EF Core / SQLite)
 - **Details** - shows everything about one publication
 - **Edit** - lets you change the info and replace or remove the cover/file
 - **Delete** - asks for confirmation before deleting, and also deletes the uploaded files from disk
-

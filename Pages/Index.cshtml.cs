@@ -7,7 +7,7 @@ namespace BAPublications.Pages
     {
         public IActionResult OnGet()
         {
-            return RedirectToPage("/Publications/Index");
+            return RedirectToPage("/Admin/Publications/Index");
         }
     }
 }
